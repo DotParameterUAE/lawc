@@ -1,7 +1,15 @@
 import { io, Socket } from 'socket.io-client';
+import { Platform } from 'react-native';
 import { useAppStore } from '../store';
 
-const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8001';
+// For web, use relative URL. For native, use the full backend URL.
+const getSocketUrl = () => {
+  if (Platform.OS === 'web') {
+    // For web, connect to the same origin (leverages proxy)
+    return '';
+  }
+  return process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8001';
+};
 
 class SocketService {
   private socket: Socket | null = null;
