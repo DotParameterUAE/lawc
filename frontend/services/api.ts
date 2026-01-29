@@ -1,13 +1,24 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
 import { User, Chat, Message, Status } from '../store';
 
-const API_URL = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8001';
+// For web, use relative URL to leverage proxy. For native, use the backend URL directly.
+const getBaseUrl = () => {
+  if (Platform.OS === 'web') {
+    // Use relative path for web to leverage the ingress proxy
+    return '/api';
+  }
+  // For native apps, use the full URL
+  const backendUrl = process.env.EXPO_PUBLIC_BACKEND_URL || 'http://localhost:8001';
+  return `${backendUrl}/api`;
+};
 
 const api = axios.create({
-  baseURL: `${API_URL}/api`,
+  baseURL: getBaseUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 10000,
 });
 
 // User APIs
