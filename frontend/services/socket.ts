@@ -21,11 +21,13 @@ class SocketService {
       return;
     }
 
-    this.socket = io(API_URL, {
+    const socketUrl = getSocketUrl();
+    this.socket = io(socketUrl, {
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: this.maxReconnectAttempts,
       reconnectionDelay: 1000,
+      path: '/socket.io',
     });
 
     this.socket.on('connect', () => {
