@@ -591,7 +591,14 @@ async def get_contacts_statuses(user_id: str):
         "expires_at": {"$gt": datetime.utcnow()}
     }).sort("created_at", -1).to_list(100)
     
-    # Group by user
+    # Get unique user IDs from statuses
+    status_user_ids = list(set(status["user_id"] for status in statuses))
+    
+    # Batch fetch all users in one query (N+1 fix)
+    users_list = await db.users.find({"id": {"$in": status_user_ids}}).to_list(100)
+    users_dict = {u["id"]: User(**u) for u in users_list}
+    
+    # Group statuses by user
     grouped = {}
     for status in statuses:
         uid = status["user_id"]
@@ -601,10 +608,9 @@ async def get_contacts_statuses(user_id: str):
     
     result = []
     for uid, user_statuses in grouped.items():
-        contact = await db.users.find_one({"id": uid})
-        if contact:
+        if uid in users_dict:
             result.append({
-                "user": User(**contact).dict(),
+                "user": users_dict[uid].dict(),
                 "statuses": user_statuses
             })
     
